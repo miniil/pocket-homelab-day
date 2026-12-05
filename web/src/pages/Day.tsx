@@ -76,9 +76,9 @@ export default function Day() {
     try { await api.del(`${V1}/days/${date}`); toast('Entry removed'); reload() } catch (e) { toast((e as Error).message, 'err') }
   }
 
-  if (loading && !data) return <Loading />
+  if (loading && (!data || data.date !== date)) return <Loading />
   if (error) return <div className="callout danger"><Icon name="alert" size={15} /><span>{error}</span></div>
-  if (!data) return null
+  if (!data || data.date !== date) return <Loading />
   const isToday = data.today
   const first = (user?.name || '').split(' ')[0]
   const hour = new Date().getHours()
@@ -118,7 +118,7 @@ export default function Day() {
       {data.future ? <Card><p className="muted" style={{ margin: 0 }}>That day has not happened yet.</p></Card> : (
         <div className="day-grid">
           <div className="day-main">
-            <EntryEditor date={date} entry={data.entry} isToday={isToday} prompt={isToday ? data.prompt : 'What happened on this day?'} onSaved={e => setData(d => d ? { ...d, entry: e } : d)} onDelete={() => setConfirmDel(true)} />
+            <EntryEditor key={date} date={date} entry={data.entry} isToday={isToday} prompt={isToday ? data.prompt : 'What happened on this day?'} onSaved={e => setData(d => d ? { ...d, entry: e } : d)} onDelete={() => setConfirmDel(true)} />
             <Timeline date={date} facts={data.facts} moments={data.moments} isToday={isToday} unit={unit} onMoments={ms => setData(d => d ? { ...d, moments: ms } : d)} />
             {data.pins.length > 0 && <Card title={<><Icon name="star" size={16} />Kept from this day</>} className="mb">
               <div className="pins">{data.pins.map(p => <div key={p.id} className="pin">{p.image ? <img src={p.image} alt="" /> : <span className="pin-ico"><SourceIcon source={p.source} size={34} /></span>}<div className="grow"><b>{p.title}</b>{p.subtitle && <div className="muted small">{p.subtitle}</div>}</div><button type="button" className="btn ghost icon-only sm" onClick={() => onUnpin(p.id)} title="Unpin" aria-label="Unpin"><Icon name="x" size={15} /></button></div>)}</div>
